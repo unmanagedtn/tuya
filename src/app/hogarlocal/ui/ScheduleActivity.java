@@ -39,8 +39,8 @@ import app.hogarlocal.sched.Schedule;
 
 /** Programación semanal de encendido y apagado; de un dispositivo o de todo el hogar. */
 public final class ScheduleActivity extends Activity implements Home.Observer {
-    private static final String[] DAY_LETTERS = {"L", "M", "M", "J", "V", "S", "D"};
-    private static final String[] DAY_NAMES = {"lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"};
+    private static final String[] DAY_LETTERS = {"M", "T", "W", "T", "F", "S", "S"};
+    private static final String[] DAY_NAMES = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
 
     private Home home;
     /** null = todas las reglas del hogar. */
@@ -64,15 +64,15 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 4));
         ImageView back = Ui.icon(this, R.drawable.ic_back, R.color.text);
         back.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        back.setContentDescription("Atrás");
+        back.setContentDescription("Back");
         Ui.clickable(back, v -> finish());
         bar.addView(back, Ui.lp(Ui.dp(this, 44), Ui.dp(this, 44)));
         LinearLayout tcol = Ui.column(this);
         tcol.setPadding(Ui.dp(this, 4), 0, 0, 0);
-        tcol.addView(Ui.oneLine(Ui.text(this, "Programación", 19, R.color.text, true)));
+        tcol.addView(Ui.oneLine(Ui.text(this, "Schedules", 19, R.color.text, true)));
         if (device != null) tcol.addView(Ui.oneLine(Ui.text(this, device.name, 13, R.color.text2, false)));
         bar.addView(tcol, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageView add = Ui.roundButton(this, R.drawable.ic_add, 40, "Agregar horario");
+        ImageView add = Ui.roundButton(this, R.drawable.ic_add, 40, "Add schedule");
         add.setBackground(Ui.pressable(this, Ui.color(this, R.color.accent), 20));
         add.setImageTintList(ColorStateList.valueOf(Ui.color(this, R.color.on_accent)));
         add.setOnClickListener(v -> addNew());
@@ -139,8 +139,8 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         body.addView(hint());
         if (items.isEmpty()) {
             TextView t = Ui.text(this, device != null
-                    ? "Sin horarios. Toca + para encender o apagar este dispositivo a una hora fija, los días que elijas."
-                    : "Sin horarios. Toca + para programar el encendido o apagado semanal de tus dispositivos.",
+                    ? "No schedules. Tap + to turn this device on or off at a selected time and on selected days."
+                    : "No schedules. Tap + to schedule weekly on/off commands for your devices.",
                     15, R.color.text2, false);
             t.setGravity(Gravity.CENTER);
             t.setPadding(Ui.dp(this, 16), Ui.dp(this, 40), Ui.dp(this, 16), 0);
@@ -177,13 +177,13 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         String text;
         boolean warn = false;
         if (!Scheduler.exactAllowed(this)) {
-            text = "Android no permite alarmas exactas a esta app: los horarios pueden retrasarse varios minutos. Toca para permitirlas.";
+            text = "Android does not allow exact alarms for this app. Schedules may be delayed by several minutes. Tap to allow them.";
             warn = true;
         } else if (Scheduler.batteryRestricted(this)) {
-            text = "Para que se cumplan con la pantalla apagada, quita el ahorro de batería de la app (Batería → Sin restricciones; en Xiaomi activa también «Inicio automático»). Toca para abrir los ajustes.";
+            text = "To run schedules with the screen off, disable battery restrictions for this app (Battery → Unrestricted; on Xiaomi also enable Autostart). Tap to open settings.";
             warn = true;
         } else {
-            text = "Los horarios los cumple este teléfono: a la hora indicada se conecta al dispositivo por tu Wi-Fi. Debe estar encendido y en la red de casa.";
+            text = "This phone executes schedules by connecting to the device over Wi-Fi at the specified time. It must be on and connected to your home network.";
         }
         TextView t = Ui.text(this, text, 13, warn ? R.color.text : R.color.text2, false);
         t.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
@@ -206,14 +206,14 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         try {
             startActivity(i);
         } catch (RuntimeException e) {
-            Actions.toast(this, "Abre Ajustes → Apps → Hogar Local");
+            Actions.toast(this, "Open Settings → Apps → Tuya Local");
         }
     }
 
     private String time(int h, int m) {
         if (DateFormat.is24HourFormat(this)) return String.format("%02d:%02d", h, m);
         int h12 = h % 12 == 0 ? 12 : h % 12;
-        return String.format("%d:%02d %s", h12, m, h < 12 ? "a. m." : "p. m.");
+        return String.format("%d:%02d %s", h12, m, h < 12 ? "AM" : "PM");
     }
 
     private String keysText(Schedule s, Device d) {
@@ -226,16 +226,16 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
 
     static String resultText(String r) {
         switch (r) {
-            case Runner.OK: return "cumplido";
-            case Runner.UNCONFIRMED: return "enviado, sin confirmar";
-            case ScheduleReceiver.LATE: return "no se envió: el teléfono despertó tarde";
-            case ScheduleReceiver.NO_KEY: return "falló: falta la clave local";
-            case ScheduleReceiver.NO_DEVICE: return "falló: el dispositivo ya no existe";
-            case "sin_ip": return "falló: no se conoce su IP";
-            case TuyaSession.ERR_KEY: return "falló: clave local incorrecta";
-            case TuyaSession.ERR_NO_REPLY: return "falló: no respondió";
-            case TuyaSession.ERR_UNREACHABLE: return "falló: sin conexión (¿el teléfono estaba fuera de casa?)";
-            default: return "falló";
+            case Runner.OK: return "completed";
+            case Runner.UNCONFIRMED: return "sent, unconfirmed";
+            case ScheduleReceiver.LATE: return "not sent: phone woke too late";
+            case ScheduleReceiver.NO_KEY: return "failed: missing local key";
+            case ScheduleReceiver.NO_DEVICE: return "failed: device no longer exists";
+            case "sin_ip": return "failed: IP address unknown";
+            case TuyaSession.ERR_KEY: return "failed: incorrect local key";
+            case TuyaSession.ERR_NO_REPLY: return "failed: no response";
+            case TuyaSession.ERR_UNREACHABLE: return "failed: offline (was the phone away from home?)";
+            default: return "failed";
         }
     }
 
@@ -243,10 +243,10 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         ZonedDateTime t = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(millis), java.time.ZoneId.systemDefault());
         LocalDate today = LocalDate.now();
         String day;
-        if (t.toLocalDate().equals(today)) day = "hoy";
-        else if (t.toLocalDate().equals(today.minusDays(1))) day = "ayer";
-        else if (t.toLocalDate().equals(today.plusDays(1))) day = "mañana";
-        else day = "el " + DAY_NAMES[t.getDayOfWeek().getValue() - 1] + " " + t.getDayOfMonth();
+        if (t.toLocalDate().equals(today)) day = "today";
+        else if (t.toLocalDate().equals(today.minusDays(1))) day = "yesterday";
+        else if (t.toLocalDate().equals(today.plusDays(1))) day = "tomorrow";
+        else day = "on " + DAY_NAMES[t.getDayOfWeek().getValue() - 1] + " " + t.getDayOfMonth();
         return day + " " + time(t.getHour(), t.getMinute());
     }
 
@@ -258,17 +258,17 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         TextView t = Ui.text(this, time(s.hour, s.minute), 26, R.color.text, true);
         t.setAlpha(s.enabled ? 1f : 0.45f);
         col.addView(t);
-        TextView what = Ui.text(this, (s.on ? "Encender" : "Apagar") + " · " + Schedule.daysText(s.days) + keysText(s, d), 14,
+        TextView what = Ui.text(this, (s.on ? "Turn on" : "Turn off") + " · " + Schedule.daysText(s.days) + keysText(s, d), 14,
                 s.on ? R.color.accent : R.color.text2, false);
         what.setAlpha(s.enabled ? 1f : 0.6f);
         col.addView(what);
         String extra;
-        if (!s.enabled) extra = "Desactivado";
+        if (!s.enabled) extra = "Disabled";
         else {
             ZonedDateTime next = Planner.next(s, ZonedDateTime.now());
-            extra = next == null ? "" : "Próxima: " + whenText(next.toInstant().toEpochMilli());
+            extra = next == null ? "" : "Next: " + whenText(next.toInstant().toEpochMilli());
         }
-        if (s.lastRun > 0) extra += (extra.isEmpty() ? "" : "\n") + "Última: " + whenText(s.lastRun) + " · " + resultText(s.lastResult);
+        if (s.lastRun > 0) extra += (extra.isEmpty() ? "" : "\n") + "Last: " + whenText(s.lastRun) + " · " + resultText(s.lastResult);
         if (!extra.isEmpty()) {
             TextView x = Ui.text(this, extra, 12, R.color.text2, false);
             x.setPadding(0, Ui.dp(this, 3), 0, 0);
@@ -277,7 +277,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         r.addView(col, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Switch sw = new Switch(this);
         sw.setChecked(s.enabled);
-        sw.setContentDescription("Activar horario");
+        sw.setContentDescription("Enable schedule");
         sw.setOnCheckedChangeListener((v, checked) -> {
             if (s.enabled == checked) return;
             s.enabled = checked;
@@ -297,10 +297,10 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
 
     private void confirmDelete(final Schedule s) {
         new AlertDialog.Builder(this)
-                .setTitle("Eliminar horario")
-                .setMessage(time(s.hour, s.minute) + " · " + (s.on ? "Encender" : "Apagar") + " · " + Schedule.daysText(s.days))
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Eliminar", (x, w) -> {
+                .setTitle("Delete schedule")
+                .setMessage(time(s.hour, s.minute) + " · " + (s.on ? "Turn on" : "Turn off") + " · " + Schedule.daysText(s.days))
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (x, w) -> {
                     home.store.schedules.remove(s);
                     saved();
                 })
@@ -314,7 +314,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         final List<Device> options = new ArrayList<>();
         for (Device d : home.store.devices) if (!DpLogic.switches(d).isEmpty()) options.add(d);
         if (options.isEmpty()) {
-            Actions.toast(this, "Aún no hay dispositivos con interruptores");
+            Actions.toast(this, "No devices with switches yet");
             return;
         }
         String[] names = new String[options.size()];
@@ -323,9 +323,9 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
             names[i] = d.room.isEmpty() ? d.name : d.name + " · " + d.room;
         }
         new AlertDialog.Builder(this)
-                .setTitle("¿Qué dispositivo?")
+                .setTitle("Which device?")
                 .setItems(names, (x, which) -> newFor(options.get(which)))
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 
@@ -352,7 +352,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         clock.setGravity(Gravity.CENTER);
         clock.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
         clock.setBackground(Ui.pressable(this, Ui.color(this, R.color.chip), 16));
-        clock.setContentDescription("Cambiar hora");
+        clock.setContentDescription("Change time");
         clock.setOnClickListener(v -> new TimePickerDialog(this, (tp, h, m) -> {
             hm[0] = h;
             hm[1] = m;
@@ -360,9 +360,9 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         }, hm[0], hm[1], DateFormat.is24HourFormat(this)).show());
         col.addView(clock, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 76)));
 
-        col.addView(Actions.label(this, "Acción"));
+        col.addView(Actions.label(this, "Action"));
         LinearLayout act = Ui.row(this);
-        final TextView bOn = pill("Encender"), bOff = pill("Apagar");
+        final TextView bOn = pill("Turn on"), bOff = pill("Turn off");
         Runnable paintAct = () -> {
             paintPill(bOn, on[0]);
             paintPill(bOff, !on[0]);
@@ -377,7 +377,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         paintAct.run();
         col.addView(act);
 
-        col.addView(Actions.label(this, "Días"));
+        col.addView(Actions.label(this, "Days"));
         LinearLayout dayRow = Ui.row(this);
         final List<TextView> dayViews = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
@@ -398,7 +398,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         LinearLayout quick = Ui.row(this);
         quick.setPadding(0, Ui.dp(this, 6), 0, 0);
         int[][] presets = {{Schedule.EVERY_DAY}, {Schedule.WEEKDAYS}, {Schedule.WEEKEND}};
-        String[] presetNames = {"Todos", "Lun–Vie", "Sáb–Dom"};
+        String[] presetNames = {"All", "Mon–Fri", "Sat–Sun"};
         for (int k = 0; k < 3; k++) {
             final int mask = presets[k][0];
             TextView q = Ui.text(this, presetNames[k], 13, R.color.accent, true);
@@ -413,7 +413,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
 
         final List<CheckBox> checks = new ArrayList<>();
         if (sw.size() > 1) {
-            col.addView(Actions.label(this, "Teclas"));
+            col.addView(Actions.label(this, "Switches"));
             for (int i = 0; i < sw.size(); i++) {
                 CheckBox cb = new CheckBox(this);
                 cb.setText(DpLogic.label(sw.get(i), i, sw.size()));
@@ -425,17 +425,17 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
         }
 
         AlertDialog.Builder b = new AlertDialog.Builder(this)
-                .setTitle(isNew ? "Nuevo horario · " + d.name : "Horario · " + d.name)
+                .setTitle(isNew ? "New schedule · " + d.name : "Schedule · " + d.name)
                 .setView(wrap(col))
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", null);
-        if (!isNew) b.setNeutralButton("Eliminar", (x, w) -> confirmDelete(original));
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", null);
+        if (!isNew) b.setNeutralButton("Delete", (x, w) -> confirmDelete(original));
         final AlertDialog dlg = b.create();
         dlg.setOnShowListener(x -> dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            if ((days[0] & Schedule.EVERY_DAY) == 0) { Actions.toast(this, "Elige al menos un día"); return; }
+            if ((days[0] & Schedule.EVERY_DAY) == 0) { Actions.toast(this, "Choose at least one day"); return; }
             List<String> chosen = new ArrayList<>();
             for (int i = 0; i < checks.size(); i++) if (checks.get(i).isChecked()) chosen.add(sw.get(i).id);
-            if (!checks.isEmpty() && chosen.isEmpty()) { Actions.toast(this, "Elige al menos una tecla"); return; }
+            if (!checks.isEmpty() && chosen.isEmpty()) { Actions.toast(this, "Choose at least one switch"); return; }
             original.hour = hm[0];
             original.minute = hm[1];
             original.on = on[0];
@@ -447,7 +447,7 @@ public final class ScheduleActivity extends Activity implements Home.Observer {
             saved();
             dlg.dismiss();
             ZonedDateTime next = Planner.next(original, ZonedDateTime.now());
-            if (next != null) Actions.toast(this, "Próxima vez: " + whenText(next.toInstant().toEpochMilli()));
+            if (next != null) Actions.toast(this, "Next run: " + whenText(next.toInstant().toEpochMilli()));
         }));
         dlg.show();
     }

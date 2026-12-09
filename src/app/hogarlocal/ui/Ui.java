@@ -199,8 +199,8 @@ final class Ui {
         AlertDialog d = new AlertDialog.Builder(a)
                 .setTitle(title)
                 .setView(padded(a, e))
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", (x, w) -> {
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", (x, w) -> {
                     String s = e.getText().toString().trim();
                     if (!s.isEmpty()) onOk.accept(s);
                 })
@@ -222,17 +222,17 @@ final class Ui {
 
     static String errorText(Device d) {
         String e = d.error;
-        if (e == null) return "Sin conexión";
+        if (e == null) return "Offline";
         switch (e) {
-            case "sin_clave": return "Falta la clave local";
-            case "sin_ip": return "Buscando en la red…";
-            case "sin_hub": return "Falta su hub";
-            case "hub_fuera": return "Hub sin conexión";
-            case "hijo_mudo": return "No responde por el hub";
-            case "clave": return "Clave local incorrecta";
-            case "sin_respuesta": return "No responde (revisa clave)";
-            case "inalcanzable": return "Sin conexión";
-            default: return "Sin conexión";
+            case "sin_clave": return "Missing local key";
+            case "sin_ip": return "Searching network…";
+            case "sin_hub": return "Hub missing";
+            case "hub_fuera": return "Hub offline";
+            case "hijo_mudo": return "No response through hub";
+            case "clave": return "Incorrect local key";
+            case "sin_respuesta": return "No response (check key)";
+            case "inalcanzable": return "Offline";
+            default: return "Offline";
         }
     }
 

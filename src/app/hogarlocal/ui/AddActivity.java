@@ -54,10 +54,10 @@ public final class AddActivity extends Activity implements Home.Observer {
         bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 4));
         ImageView back = Ui.icon(this, R.drawable.ic_back, R.color.text);
         back.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        back.setContentDescription("Atrás");
+        back.setContentDescription("Back");
         Ui.clickable(back, v -> finish());
         bar.addView(back, Ui.lp(Ui.dp(this, 44), Ui.dp(this, 44)));
-        TextView title = Ui.text(this, "Agregar dispositivos", 19, R.color.text, true);
+        TextView title = Ui.text(this, "Add devices", 19, R.color.text, true);
         title.setPadding(Ui.dp(this, 4), 0, 0, 0);
         bar.addView(title);
         root.addView(bar);
@@ -68,22 +68,22 @@ public final class AddActivity extends Activity implements Home.Observer {
         scroll.addView(body);
         root.addView(scroll, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        body.addView(section("Claves locales"));
+        body.addView(section("Local keys"));
         LinearLayout c = Ui.card(this);
-        LinearLayout r1 = Ui.listRow(this, "Importar archivo de claves", "devices.json de tinytuya o un respaldo de esta app", true);
+        LinearLayout r1 = Ui.listRow(this, "Import key file", "TinyTuya devices.json or a backup from this app", true);
         Ui.clickable(r1, v -> pickFile());
         c.addView(r1);
         c.addView(Ui.divider(this));
-        LinearLayout r2 = Ui.listRow(this, "Descargar de Tuya IoT", "Una sola vez, con tu cuenta de desarrollador", true);
+        LinearLayout r2 = Ui.listRow(this, "Download from Tuya IoT", "One-time setup with your developer account", true);
         Ui.clickable(r2, v -> cloudDialog());
         c.addView(r2);
         c.addView(Ui.divider(this));
-        LinearLayout r3 = Ui.listRow(this, "Agregar a mano", "Con identificador y clave local", true);
+        LinearLayout r3 = Ui.listRow(this, "Add manually", "Using device ID and local key", true);
         Ui.clickable(r3, v -> Actions.connection(this, home, null, null, "", null));
         c.addView(r3);
         body.addView(c);
 
-        body.addView(section("En tu red"));
+        body.addView(section("On your network"));
         foundHint = Ui.text(this, "", 13, R.color.text2, false);
         foundHint.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), Ui.dp(this, 10));
         body.addView(foundHint);
@@ -125,12 +125,12 @@ public final class AddActivity extends Activity implements Home.Observer {
         foundSignature = sig.toString();
         foundCard.removeAllViews();
         if (home.discoveryBlocked()) {
-            foundHint.setText("No se pudo escuchar la red: otra app (por ejemplo Smart Life) tiene ocupado el puerto. Ciérrala y vuelve a entrar.");
+            foundHint.setText("Cannot listen on the network: another app (such as Smart Life) is using the port. Close it and try again.");
         } else {
-            foundHint.setText("Los dispositivos Tuya se anuncian solos cada pocos segundos. Aquí aparecen los que están en tu misma red Wi-Fi.");
+            foundHint.setText("Tuya devices broadcast their presence every few seconds. Devices on your Wi-Fi network appear here.");
         }
         if (home.found.isEmpty()) {
-            foundCard.addView(Ui.listRow(this, "Buscando…", "Asegúrate de estar en la misma red Wi-Fi (2.4 GHz) que tus dispositivos", false));
+            foundCard.addView(Ui.listRow(this, "Searching…", "Make sure you are on the same Wi-Fi network (2.4 GHz) as your devices", false));
             return;
         }
         boolean first = true;
@@ -138,9 +138,9 @@ public final class AddActivity extends Activity implements Home.Observer {
             if (!first) foundCard.addView(Ui.divider(this));
             first = false;
             final Device known = home.store.find(f.id);
-            String name = known != null ? known.name : "Dispositivo " + shortId(f.id);
-            String detail = f.ip + " · protocolo " + (f.version == null ? "?" : f.version)
-                    + (known != null ? " · ya agregado" : " · falta su clave local");
+            String name = known != null ? known.name : "Device " + shortId(f.id);
+            String detail = f.ip + " · protocol " + (f.version == null ? "?" : f.version)
+                    + (known != null ? " · already added" : " · local key required");
             LinearLayout row = Ui.listRow(this, name, detail, known == null);
             if (known == null) Ui.clickable(row, v -> Actions.connection(this, home, null, f.id, f.ip, f.version));
             foundCard.addView(row);
@@ -160,7 +160,7 @@ public final class AddActivity extends Activity implements Home.Observer {
         try {
             startActivityForResult(i, REQ_IMPORT);
         } catch (RuntimeException e) {
-            Actions.toast(this, "No hay una app para elegir archivos");
+            Actions.toast(this, "No file picker is available");
         }
     }
 
@@ -172,31 +172,31 @@ public final class AddActivity extends Activity implements Home.Observer {
             Importer.Result result = null;
             String error = null;
             try (InputStream in = getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new java.io.IOException("no se pudo abrir");
+                if (in == null) throw new java.io.IOException("could not open");
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 byte[] buf = new byte[16384];
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     bo.write(buf, 0, n);
-                    if (bo.size() > MAX_IMPORT_BYTES) throw new java.io.IOException("archivo demasiado grande");
+                    if (bo.size() > MAX_IMPORT_BYTES) throw new java.io.IOException("file too large");
                 }
                 result = Importer.parse(new String(bo.toByteArray(), StandardCharsets.UTF_8));
             } catch (IllegalArgumentException e) {
-                error = "El archivo no es una lista de dispositivos válida";
+                error = "The file is not a valid device list";
             } catch (Exception e) {
-                error = "No se pudo leer el archivo";
+                error = "Could not read the file";
             }
             final Importer.Result r = result;
             final String err = error;
             runOnUiThread(() -> {
-                if (r == null) { message("Importar", err); return; }
+                if (r == null) { message("Import", err); return; }
                 applyImport(r, "archivo");
             });
         }, "import").start();
     }
 
     private void applyImport(Importer.Result r, String source) {
-        if (r.devices.isEmpty()) { message("Importar", "No se encontraron dispositivos en " + source + "."); return; }
+        if (r.devices.isEmpty()) { message("Import", "No devices found in " + source + "."); return; }
         int noKey = 0;
         for (Device d : r.devices) if (!d.isSub() && !Home.validKey(d.key)) noKey++;
         if (r.homeName != null && home.store.devices.isEmpty()) home.store.homeName = r.homeName;
@@ -206,27 +206,27 @@ public final class AddActivity extends Activity implements Home.Observer {
         home.sync();
         foundSignature = "";
         refresh();
-        String msg = n[0] + " nuevo(s), " + n[1] + " actualizado(s).";
-        if (noKey > 0) msg += "\n\n" + noKey + " sin clave local válida: no se podrán controlar hasta que la tengan.";
-        msg += "\n\nLas direcciones IP se detectan solas cuando cada dispositivo se anuncia en la red.";
-        message("Importación lista", msg);
+        String msg = n[0] + " new, " + n[1] + " updated.";
+        if (noKey > 0) msg += "\n\n" + noKey + " without a valid local key; control is unavailable until a key is supplied.";
+        msg += "\n\nIP addresses are detected automatically when devices announce themselves on the network.";
+        message("Import complete", msg);
     }
 
     private void message(String title, String text) {
         if (isFinishing() || isDestroyed()) return;
-        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("Aceptar", null).show();
+        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK", null).show();
     }
 
     // ---- Tuya IoT ----
 
     private void cloudDialog() {
         LinearLayout col = Ui.column(this);
-        TextView info = Ui.text(this, "Con un proyecto «Cloud» gratuito en iot.tuya.com enlazado a tu cuenta de Smart Life. "
-                + "La app se conecta una vez a la API de Tuya, baja nombres y claves locales, y no guarda estas credenciales.",
+        TextView info = Ui.text(this, "Use a free Cloud project at iot.tuya.com linked to your Smart Life account. "
+                + "The app connects to the Tuya API once, downloads names and local keys, and does not save these credentials.",
                 13, R.color.text2, false);
         info.setPadding(Ui.dp(this, 4), 0, 0, Ui.dp(this, 4));
         col.addView(info);
-        col.addView(Actions.label(this, "Centro de datos"));
+        col.addView(Actions.label(this, "Data center"));
         final Spinner region = new Spinner(this);
         String[] names = new String[CloudClient.REGIONS.length];
         for (int i = 0; i < names.length; i++) names[i] = CloudClient.REGIONS[i][0];
@@ -242,12 +242,12 @@ public final class AddActivity extends Activity implements Home.Observer {
         secret.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         col.addView(secret);
         new AlertDialog.Builder(this)
-                .setTitle("Descargar de Tuya IoT")
+                .setTitle("Download from Tuya IoT")
                 .setView(Ui.padded(this, col))
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Descargar", (d, w) -> {
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Download", (d, w) -> {
                     String a = id.getText().toString().trim(), s = secret.getText().toString().trim();
-                    if (a.isEmpty() || s.isEmpty()) { Actions.toast(this, "Faltan las credenciales"); return; }
+                    if (a.isEmpty() || s.isEmpty()) { Actions.toast(this, "Credentials required"); return; }
                     download(CloudClient.REGIONS[region.getSelectedItemPosition()][1], a, s);
                 })
                 .show();
@@ -255,7 +255,7 @@ public final class AddActivity extends Activity implements Home.Observer {
 
     private void download(final String base, final String id, final String secret) {
         final AlertDialog progress = new AlertDialog.Builder(this)
-                .setMessage("Descargando la lista de dispositivos…")
+                .setMessage("Downloading device list…")
                 .setCancelable(false)
                 .create();
         progress.show();
@@ -284,16 +284,16 @@ public final class AddActivity extends Activity implements Home.Observer {
                     if (hasProduct) sourceOf.put(product, d.id);
                 }
             } catch (CloudClient.CloudException e) {
-                error = "Tuya respondió: " + e.getMessage()
-                        + "\n\nRevisa el centro de datos, las credenciales y que el proyecto tenga enlazada tu cuenta de la app.";
+                error = "Tuya responded: " + e.getMessage()
+                        + "\n\nCheck the data center, credentials, and that your app account is linked to the project.";
             } catch (Exception e) {
-                error = "No se pudo conectar con Tuya. Revisa tu conexión a internet.";
+                error = "Could not connect to Tuya. Check your internet connection.";
             }
             final String err = error;
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) progress.dismiss();
                 if (err != null) message("Tuya IoT", err);
-                else applyImport(r, "tu cuenta de Tuya");
+                else applyImport(r, "your Tuya account");
             });
         }, "cloud").start();
     }

@@ -48,7 +48,7 @@ public final class DpLogic {
             String n = sw.code.substring("switch_usb".length());
             return n.isEmpty() ? "USB" : "USB " + n;
         }
-        return total == 1 ? "Encendido" : "Interruptor " + (index + 1);
+        return total == 1 ? "On" : "Switch " + (index + 1);
     }
 
     private static String typeOf(Object v) {

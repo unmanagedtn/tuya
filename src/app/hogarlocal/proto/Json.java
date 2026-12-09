@@ -28,7 +28,7 @@ public final class Json {
     @SuppressWarnings("unchecked")
     public static Map<String, Object> parseObject(String text) {
         Object o = parse(text);
-        if (!(o instanceof Map)) throw new IllegalArgumentException("JSON: se esperaba un objeto");
+        if (!(o instanceof Map)) throw new IllegalArgumentException("JSON: expected an object");
         return (Map<String, Object>) o;
     }
 
@@ -121,7 +121,7 @@ public final class Json {
                     if (p + 4 > s.length()) throw err("escape \\u incompleto");
                     try {
                         b.append((char) Integer.parseInt(s.substring(p, p + 4), 16));
-                    } catch (NumberFormatException x) { throw err("escape \\u inválido"); }
+                    } catch (NumberFormatException x) { throw err("invalid \\u escape"); }
                     p += 4;
                     break;
                 default: b.append(e);
@@ -145,7 +145,7 @@ public final class Json {
         } catch (NumberFormatException ignored) { }
         try {
             return Double.parseDouble(t);
-        } catch (NumberFormatException x) { throw err("número inválido"); }
+        } catch (NumberFormatException x) { throw err("invalid number"); }
     }
 
     // ---- escritura ----

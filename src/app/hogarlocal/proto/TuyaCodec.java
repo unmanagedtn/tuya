@@ -167,7 +167,7 @@ public final class TuyaCodec {
     private static void readFully(InputStream in, byte[] buf, int off, int len) throws IOException {
         while (len > 0) {
             int n = in.read(buf, off, len);
-            if (n < 0) throw new EOFException("conexión cerrada");
+            if (n < 0) throw new EOFException("connection closed");
             off += n;
             len -= n;
         }
@@ -181,10 +181,10 @@ public final class TuyaCodec {
         int headLen, extra;
         if (prefix == PREFIX_55AA) { headLen = 16; extra = 0; }
         else if (prefix == PREFIX_6699) { headLen = 18; extra = 4; }
-        else throw new IOException("prefijo desconocido " + Integer.toHexString(prefix));
+        else throw new IOException("unknown prefix " + Integer.toHexString(prefix));
         readFully(in, head, 4, headLen - 4);
         int len = ByteBuffer.wrap(head, headLen - 4, 4).getInt();
-        if (len < 8 || len > MAX_FRAME) throw new IOException("longitud inválida " + len);
+        if (len < 8 || len > MAX_FRAME) throw new IOException("invalid length " + len);
         byte[] raw = new byte[headLen + len + extra];
         System.arraycopy(head, 0, raw, 0, headLen);
         readFully(in, raw, headLen, len + extra);

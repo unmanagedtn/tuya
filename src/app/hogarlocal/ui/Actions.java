@@ -31,7 +31,7 @@ final class Actions {
     }
 
     static void rename(Activity a, Home home, Device d) {
-        Ui.prompt(a, "Nombre del dispositivo", "Nombre", d.name, s -> {
+        Ui.prompt(a, "Device name", "Name", d.name, s -> {
             d.name = s;
             home.save();
             home.changed();
@@ -40,12 +40,12 @@ final class Actions {
 
     static void pickRoom(Activity a, Home home, Device d) {
         List<String> names = new ArrayList<>();
-        names.add("Sin cuarto");
+        names.add("No room");
         names.addAll(home.store.rooms);
-        names.add("Nuevo cuarto…");
+        names.add("New room…");
         int checked = Math.max(0, names.indexOf(d.room));
         new AlertDialog.Builder(a)
-                .setTitle("Cuarto")
+                .setTitle("Room")
                 .setSingleChoiceItems(names.toArray(new String[0]), checked, (dlg, which) -> {
                     dlg.dismiss();
                     if (which == names.size() - 1) {
@@ -60,12 +60,12 @@ final class Actions {
                     home.save();
                     home.changed();
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 
     static void newRoom(Activity a, Home home, Ui.Text then) {
-        Ui.prompt(a, "Nuevo cuarto", "Sala, Cocina, Recámara…", "", s -> {
+        Ui.prompt(a, "New room", "Living room, Kitchen, Bedroom…", "", s -> {
             if (!home.store.rooms.contains(s)) home.store.rooms.add(s);
             home.save();
             home.changed();
@@ -75,9 +75,9 @@ final class Actions {
 
     static void manageRooms(Activity a, Home home) {
         List<String> items = new ArrayList<>(home.store.rooms);
-        items.add("＋ Nuevo cuarto");
+        items.add("＋ New room");
         new AlertDialog.Builder(a)
-                .setTitle("Cuartos")
+                .setTitle("Rooms")
                 .setItems(items.toArray(new String[0]), (dlg, which) -> {
                     if (which == items.size() - 1) {
                         newRoom(a, home, s -> manageRooms(a, home));
@@ -86,9 +86,9 @@ final class Actions {
                     String room = items.get(which);
                     new AlertDialog.Builder(a)
                             .setTitle(room)
-                            .setItems(new String[]{"Cambiar nombre", "Eliminar cuarto"}, (d2, w2) -> {
+                            .setItems(new String[]{"Rename", "Delete room"}, (d2, w2) -> {
                                 if (w2 == 0) {
-                                    Ui.prompt(a, "Nombre del cuarto", "Nombre", room, s -> {
+                                    Ui.prompt(a, "Room name", "Name", room, s -> {
                                         int i = home.store.rooms.indexOf(room);
                                         if (i < 0 || home.store.rooms.contains(s)) return;
                                         home.store.rooms.set(i, s);
@@ -101,23 +101,23 @@ final class Actions {
                                     for (Device d : home.store.devices) if (d.room.equals(room)) d.room = "";
                                     home.save();
                                     home.changed();
-                                    toast(a, "Cuarto eliminado; sus dispositivos se conservan");
+                                    toast(a, "Room deleted; its devices have been kept");
                                 }
                             })
                             .show();
                 })
-                .setNegativeButton("Cerrar", null)
+                .setNegativeButton("Close", null)
                 .show();
     }
 
     static void confirmDelete(Activity a, Home home, Device d, Runnable after) {
         int kids = home.store.childrenOf(d.id).size();
-        String extra = kids > 0 ? "\n\nEs el hub de " + kids + " dispositivo(s): quedarán sin conexión." : "";
+        String extra = kids > 0 ? "\n\nThis is the hub for " + kids + " device(s): they will go offline." : "";
         new AlertDialog.Builder(a)
-                .setTitle("Eliminar «" + d.name + "»")
-                .setMessage("Se quita de esta app junto con su clave local. El dispositivo no se desvincula de tu cuenta Tuya." + extra)
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Eliminar", (dlg, w) -> {
+                .setTitle("Delete “" + d.name + "»")
+                .setMessage("This removes the device and its local key from this app. It remains linked to your Tuya account." + extra)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", (dlg, w) -> {
                     home.remove(d);
                     if (after != null) after.run();
                 })
@@ -126,7 +126,7 @@ final class Actions {
 
     static Spinner versionSpinner(Activity a, String current) {
         Spinner sp = new Spinner(a);
-        String[] labels = {"Automática", "3.1", "3.3", "3.4", "3.5"};
+        String[] labels = {"Automatic", "3.1", "3.3", "3.4", "3.5"};
         ArrayAdapter<String> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, labels);
         ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         sp.setAdapter(ad);
@@ -147,56 +147,56 @@ final class Actions {
     static void connection(Activity a, Home home, Device device, String presetId, String presetIp, String presetVersion) {
         boolean isNew = device == null;
         LinearLayout col = Ui.column(a);
-        EditText name = Ui.field(a, "Nombre (p. ej. Luz de la sala)", isNew ? "" : device.name);
+        EditText name = Ui.field(a, "Name (e.g. Living room light)", isNew ? "" : device.name);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        EditText id = Ui.field(a, "Identificador del dispositivo", isNew ? presetId : device.id);
-        EditText key = Ui.field(a, "Clave local (16 caracteres)", isNew ? "" : device.key);
+        EditText id = Ui.field(a, "Device ID", isNew ? presetId : device.id);
+        EditText key = Ui.field(a, "Local key (16 characters)", isNew ? "" : device.key);
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        EditText ip = Ui.field(a, "IP local (vacío = buscar sola)", isNew ? presetIp : device.ip);
+        EditText ip = Ui.field(a, "Local IP (blank = auto-discover)", isNew ? presetIp : device.ip);
         ip.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         Spinner ver = versionSpinner(a, isNew ? (presetVersion == null ? "auto" : presetVersion) : device.version);
         boolean sub = !isNew && device.isSub();
         if (isNew) {
-            col.addView(label(a, "Nombre"));
+            col.addView(label(a, "Name"));
             col.addView(name);
             if (presetId == null) {
-                col.addView(label(a, "Identificador"));
+                col.addView(label(a, "Device ID"));
                 col.addView(id);
             }
         }
         if (sub) {
-            TextView t = Ui.text(a, "Se controla por su hub; usa la clave y la conexión del hub.", 14, R.color.text2, false);
+            TextView t = Ui.text(a, "Controlled through its hub, using the hub's key and connection.", 14, R.color.text2, false);
             t.setPadding(Ui.dp(a, 4), Ui.dp(a, 8), 0, 0);
             col.addView(t);
         } else {
-            col.addView(label(a, "Clave local"));
+            col.addView(label(a, "Local key"));
             col.addView(key);
-            col.addView(label(a, "Dirección IP"));
+            col.addView(label(a, "IP address"));
             col.addView(ip);
-            col.addView(label(a, "Versión del protocolo"));
+            col.addView(label(a, "Protocol version"));
             col.addView(ver, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         AlertDialog dlg = new AlertDialog.Builder(a)
-                .setTitle(isNew ? "Agregar dispositivo" : "Conexión")
+                .setTitle(isNew ? "Add device" : "Connection")
                 .setView(Ui.padded(a, col))
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Guardar", null)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", null)
                 .create();
         dlg.setOnShowListener(x -> dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (sub) { dlg.dismiss(); return; }
             String k = key.getText().toString().trim();
             String addr = ip.getText().toString().trim();
             String devId = id.getText() == null ? "" : id.getText().toString().trim();
-            if (!Home.validKey(k)) { key.setError("La clave local tiene 16 caracteres"); return; }
-            if (!addr.isEmpty() && !Importer.isLocalIp(addr)) { ip.setError("Debe ser una IP de tu red local"); return; }
+            if (!Home.validKey(k)) { key.setError("The local key must be 16 characters"); return; }
+            if (!addr.isEmpty() && !Importer.isLocalIp(addr)) { ip.setError("Enter an IP address on your local network"); return; }
             Device d = device;
             if (isNew) {
-                if (devId.isEmpty()) { id.setError("Falta el identificador"); return; }
-                if (home.store.find(devId) != null) { id.setError("Ese dispositivo ya está agregado"); return; }
+                if (devId.isEmpty()) { id.setError("Device ID is missing"); return; }
+                if (home.store.find(devId) != null) { id.setError("That device has already been added"); return; }
                 d = new Device();
                 d.id = devId;
                 String n = name.getText().toString().trim();
-                d.name = n.isEmpty() ? "Dispositivo" : n;
+                d.name = n.isEmpty() ? "Device" : n;
                 home.store.devices.add(d);
             }
             d.key = k;
@@ -206,7 +206,7 @@ final class Actions {
             home.save();
             home.sync();
             dlg.dismiss();
-            if (isNew) toast(a, "Dispositivo agregado");
+            if (isNew) toast(a, "Device added");
         }));
         dlg.show();
     }

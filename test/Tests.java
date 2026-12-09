@@ -563,14 +563,14 @@ public final class Tests {
         eq("volts", DpLogic.volts(p), 127.1);
         eq("mA", DpLogic.milliamps(p), 120.0);
         eq("ids de medición", DpLogic.metricIds(p), Arrays.asList(18, 19, 20));
-        eq("etiqueta", DpLogic.label(p.dp("1"), 0, 1), "Encendido");
+        eq("etiqueta", DpLogic.label(p.dp("1"), 0, 1), "On");
         Device w = new Device();
         dps = new LinkedHashMap<>();
         for (int i = 1; i <= 3; i++) { dps.put("" + i, false); dps.put("" + (i + 6), 0L); }
         DpLogic.learn(w, dps);
         eq("pared: tres", DpLogic.switches(w).size(), 3);
         eq("pared: temporizador del 3", DpLogic.countdownFor(w, w.dp("3")).id, "9");
-        eq("pared: etiqueta", DpLogic.label(w.dp("2"), 1, 3), "Interruptor 2");
+        eq("pared: etiqueta", DpLogic.label(w.dp("2"), 1, 3), "Switch 2");
         check("sin medidor", DpLogic.watts(w) == null);
         check("IP local", Importer.isLocalIp("192.168.0.9") && Importer.isLocalIp("10.1.2.3") && Importer.isLocalIp("172.20.0.1"));
         check("IP no local", !Importer.isLocalIp("172.32.0.1") && !Importer.isLocalIp("1.2.3") && !Importer.isLocalIp("a.b.c.d") && !Importer.isLocalIp(null));

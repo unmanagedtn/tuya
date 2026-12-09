@@ -18,13 +18,13 @@ import java.util.Map;
  */
 public final class CloudClient {
     public static final String[][] REGIONS = {
-            {"América (oeste) — México, EE. UU.", "https://openapi.tuyaus.com"},
-            {"América (este)", "https://openapi-ueaz.tuyaus.com"},
-            {"Europa central", "https://openapi.tuyaeu.com"},
-            {"Europa occidental", "https://openapi-weaz.tuyaeu.com"},
+            {"Western America (Mexico, USA)", "https://openapi.tuyaus.com"},
+            {"Eastern America", "https://openapi-ueaz.tuyaus.com"},
+            {"Central Europe", "https://openapi.tuyaeu.com"},
+            {"Western Europe", "https://openapi-weaz.tuyaeu.com"},
             {"India", "https://openapi.tuyain.com"},
             {"China", "https://openapi.tuyacn.com"},
-            {"Singapur", "https://openapi-sg.iotbing.com"},
+            {"Singapore", "https://openapi-sg.iotbing.com"},
     };
 
     public static final class CloudException extends IOException {
@@ -68,17 +68,17 @@ public final class CloudClient {
             int n;
             while ((n = in.read(buf)) > 0) {
                 bo.write(buf, 0, n);
-                if (bo.size() > 8 * 1024 * 1024) throw new CloudException("respuesta demasiado grande");
+                if (bo.size() > 8 * 1024 * 1024) throw new CloudException("response too large");
             }
             in.close();
             Map<String, Object> m;
             try {
                 m = Json.parseObject(new String(bo.toByteArray(), StandardCharsets.UTF_8));
             } catch (IllegalArgumentException e) {
-                throw new CloudException("HTTP " + code + ": respuesta no válida");
+                throw new CloudException("HTTP " + code + ": invalid response");
             }
             if (!Json.bool(m, "success", false)) {
-                throw new CloudException(Json.str(m, "msg", "error") + " (código " + Json.str(m, "code", "?") + ")");
+                throw new CloudException(Json.str(m, "msg", "error") + " (code " + Json.str(m, "code", "?") + ")");
             }
             return m;
         } finally {
@@ -90,7 +90,7 @@ public final class CloudClient {
         token = null;
         Map<String, Object> r = Json.obj(get("/v1.0/token?grant_type=1"), "result");
         token = Json.str(r, "access_token", null);
-        if (token == null) throw new CloudException("la nube no devolvió un token");
+        if (token == null) throw new CloudException("cloud did not return a token");
     }
 
     /** Todos los dispositivos de las cuentas enlazadas al proyecto, con su local_key. */

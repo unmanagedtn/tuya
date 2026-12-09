@@ -102,7 +102,7 @@ public final class MainActivity extends Activity implements Home.Observer {
         header.setPadding(Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 6));
         title = Ui.oneLine(Ui.text(this, "", 24, R.color.text, true));
         header.addView(title, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        addButton = Ui.roundButton(this, R.drawable.ic_add, 40, "Agregar dispositivo");
+        addButton = Ui.roundButton(this, R.drawable.ic_add, 40, "Add device");
         addButton.setBackground(Ui.pressable(this, Ui.color(this, R.color.accent), 20));
         addButton.setImageTintList(ColorStateList.valueOf(Ui.color(this, R.color.on_accent)));
         addButton.setOnClickListener(v -> startActivity(new Intent(this, AddActivity.class)));
@@ -147,7 +147,7 @@ public final class MainActivity extends Activity implements Home.Observer {
         emptyText = Ui.text(this, "", 14, R.color.text2, false);
         emptyText.setGravity(Gravity.CENTER);
         empty.addView(emptyText);
-        emptyButton = Ui.text(this, "Agregar dispositivo", 15, R.color.on_accent, true);
+        emptyButton = Ui.text(this, "Add device", 15, R.color.on_accent, true);
         emptyButton.setGravity(Gravity.CENTER);
         emptyButton.setBackground(Ui.pressable(this, Ui.color(this, R.color.accent), 24));
         emptyButton.setPadding(Ui.dp(this, 28), 0, Ui.dp(this, 28), 0);
@@ -167,8 +167,8 @@ public final class MainActivity extends Activity implements Home.Observer {
 
         LinearLayout nav = Ui.row(this);
         nav.setBackgroundColor(Ui.color(this, R.color.card));
-        navHome = navItem(R.drawable.ic_home, "Inicio");
-        navSettings = navItem(R.drawable.ic_settings, "Ajustes");
+        navHome = navItem(R.drawable.ic_home, "Home");
+        navSettings = navItem(R.drawable.ic_settings, "Settings");
         navHome.setOnClickListener(v -> { onSettings = false; refresh(); });
         navSettings.setOnClickListener(v -> { onSettings = true; refresh(); });
         nav.addView(navHome, Ui.lp(0, Ui.dp(this, 58), 1));
@@ -200,7 +200,7 @@ public final class MainActivity extends Activity implements Home.Observer {
     private void refresh() {
         if (title == null) return;
         if (room != null && !home.store.rooms.contains(room)) room = null;
-        title.setText(onSettings ? "Ajustes" : home.store.homeName);
+        title.setText(onSettings ? "Settings" : home.store.homeName);
         addButton.setVisibility(onSettings ? View.INVISIBLE : View.VISIBLE);
         homePage.setVisibility(onSettings ? View.GONE : View.VISIBLE);
         settingsPage.setVisibility(onSettings ? View.VISIBLE : View.GONE);
@@ -219,23 +219,23 @@ public final class MainActivity extends Activity implements Home.Observer {
         grid.setVisibility(shown.isEmpty() ? View.GONE : View.VISIBLE);
         tabScroll.setVisibility(none ? View.GONE : View.VISIBLE);
         if (none) {
-            emptyTitle.setText("Aún no hay dispositivos");
-            emptyText.setText("Agrega tus interruptores y contactos Tuya para controlarlos por tu red local, sin nube.");
+            emptyTitle.setText("No devices yet");
+            emptyText.setText("Add your Tuya switches and outlets to control them on your local network without the cloud.");
             emptyButton.setVisibility(View.VISIBLE);
         } else {
-            emptyTitle.setText("Cuarto vacío");
-            emptyText.setText("Mantén pulsado un dispositivo y elige «Mover a cuarto».");
+            emptyTitle.setText("Empty room");
+            emptyText.setText("Press and hold a device and select Move to room.");
             emptyButton.setVisibility(View.GONE);
         }
     }
 
     private void buildTabs() {
         tabs.removeAllViews();
-        addTab("Todos", room == null, v -> { room = null; refresh(); });
+        addTab("All", room == null, v -> { room = null; refresh(); });
         for (String r : home.store.rooms) {
             addTab(r, r.equals(room), v -> { room = r; refresh(); });
         }
-        TextView edit = Ui.text(this, "＋ Cuarto", 15, R.color.text2, false);
+        TextView edit = Ui.text(this, "＋ Room", 15, R.color.text2, false);
         edit.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
         edit.setOnClickListener(v -> Actions.manageRooms(this, home));
         tabs.addView(edit);
@@ -254,44 +254,44 @@ public final class MainActivity extends Activity implements Home.Observer {
         LinearLayout b = settingsBody;
         b.removeAllViews();
         LinearLayout c1 = Ui.card(this);
-        addRow(c1, "Nombre del hogar", home.store.homeName, v ->
-                Ui.prompt(this, "Nombre del hogar", "Mi hogar", home.store.homeName, s -> {
+        addRow(c1, "Home name", home.store.homeName, v ->
+                Ui.prompt(this, "Home name", "My home", home.store.homeName, s -> {
                     home.store.homeName = s;
                     home.save();
                     refresh();
                 }));
         c1.addView(Ui.divider(this));
         int n = home.store.rooms.size();
-        addRow(c1, "Cuartos", n == 0 ? "Ninguno" : n + (n == 1 ? " cuarto" : " cuartos"), v -> Actions.manageRooms(this, home));
+        addRow(c1, "Rooms", n == 0 ? "None" : n + (n == 1 ? " room" : " rooms"), v -> Actions.manageRooms(this, home));
         c1.addView(Ui.divider(this));
         int sc = home.store.schedules.size();
-        addRow(c1, "Programación", sc == 0 ? "Encendido y apagado semanal" : sc + (sc == 1 ? " horario" : " horarios"),
+        addRow(c1, "Schedules", sc == 0 ? "Weekly on/off schedules" : sc + (sc == 1 ? " schedule" : " schedules"),
                 v -> startActivity(new Intent(this, ScheduleActivity.class)));
         b.addView(c1);
 
         b.addView(Ui.space(this, 1, 16));
         LinearLayout c2 = Ui.card(this);
-        addRow(c2, "Agregar o importar dispositivos", "Buscar en la red, archivo de claves o Tuya IoT",
+        addRow(c2, "Add or import devices", "Discover on network, import a key file, or use Tuya IoT",
                 v -> startActivity(new Intent(this, AddActivity.class)));
         c2.addView(Ui.divider(this));
-        addRow(c2, "Exportar respaldo", "Incluye las claves locales: guárdalo en un lugar seguro", v -> export());
+        addRow(c2, "Export backup", "Contains local keys; keep it in a secure location", v -> export());
         c2.addView(Ui.divider(this));
-        addRow(c2, "Reconectar todo", null, v -> {
+        addRow(c2, "Reconnect all", null, v -> {
             home.reconnectAll();
-            Actions.toast(this, "Reconectando…");
+            Actions.toast(this, "Reconnecting…");
         });
         b.addView(c2);
 
         b.addView(Ui.space(this, 1, 16));
         LinearLayout c3 = Ui.card(this);
-        addRow(c3, "Cómo funciona y privacidad", null, v -> about());
+        addRow(c3, "How it works and privacy", null, v -> about());
         b.addView(c3);
 
         String version = "";
         try {
             version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Exception ignored) { }
-        TextView foot = Ui.text(this, "Hogar Local " + version + "\nSin cuenta · sin nube · sin rastreo · sin anuncios", 12, R.color.text2, false);
+        TextView foot = Ui.text(this, "Tuya Local " + version + "\nNo account · no cloud · no tracking · no ads", 12, R.color.text2, false);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, Ui.dp(this, 24), 0, 0);
         b.addView(foot);
@@ -305,29 +305,29 @@ public final class MainActivity extends Activity implements Home.Observer {
 
     private void about() {
         new AlertDialog.Builder(this)
-                .setTitle("Cómo funciona")
-                .setMessage("Hogar Local habla directamente con tus dispositivos Tuya por tu red Wi-Fi (puerto 6668). "
-                        + "No usa la nube para controlarlos, no pide cuenta y no contiene estadísticas, anuncios ni SDK de terceros.\n\n"
-                        + "• Solo funciona cuando el teléfono está en la misma red que los dispositivos.\n"
-                        + "• Cada dispositivo necesita su «clave local», que se importa una vez.\n"
-                        + "• Los dispositivos siguen vinculados a tu cuenta Tuya; puedes seguir usando Smart Life cuando quieras. "
-                        + "Si los vuelves a emparejar allí, la clave local cambia y hay que importarla de nuevo.\n"
-                        + "• Las conexiones se abren al ver la app y se cierran al salir: no hay nada en segundo plano.\n\n"
-                        + "El único acceso a internet es opcional: «Descargar claves de Tuya IoT», que tú inicias con tus credenciales.")
-                .setPositiveButton("Entendido", null)
+                .setTitle("How it works")
+                .setMessage("Tuya Local communicates directly with your Tuya devices over Wi-Fi (port 6668). "
+                        + "Control does not use the cloud, require an account, or include tracking, advertising, or third-party SDKs.\n\n"
+                        + "• Works when your phone is on the same network as your devices.\n"
+                        + "• Each device requires a local key, imported once.\n"
+                        + "• Devices remain linked to your Tuya account; you can still use Smart Life. "
+                        + "If you pair them again, the local key changes and must be imported again.\n"
+                        + "• Device connections open while the app is visible and close when you leave. Scheduled commands are the exception.\n\n"
+                        + "The only optional internet access is downloading keys from Tuya IoT, initiated by you using your credentials.")
+                .setPositiveButton("Got it", null)
                 .show();
     }
 
     private void export() {
-        if (home.store.devices.isEmpty()) { Actions.toast(this, "No hay dispositivos que exportar"); return; }
+        if (home.store.devices.isEmpty()) { Actions.toast(this, "No devices to export"); return; }
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("application/json");
-        i.putExtra(Intent.EXTRA_TITLE, "hogar-local-respaldo.json");
+        i.putExtra(Intent.EXTRA_TITLE, "tuya-local-backup.json");
         try {
             startActivityForResult(i, REQ_EXPORT);
         } catch (RuntimeException e) {
-            Actions.toast(this, "No hay una app para guardar archivos");
+            Actions.toast(this, "No app available to save files");
         }
     }
 
@@ -345,7 +345,7 @@ public final class MainActivity extends Activity implements Home.Observer {
                 ok = false;
             }
             final boolean done = ok;
-            runOnUiThread(() -> Actions.toast(this, done ? "Respaldo guardado" : "No se pudo guardar el respaldo"));
+            runOnUiThread(() -> Actions.toast(this, done ? "Backup saved" : "Could not save backup"));
         }, "export").start();
     }
 
@@ -388,7 +388,7 @@ public final class MainActivity extends Activity implements Home.Observer {
         h.icon = Ui.icon(c, R.drawable.ic_switch, R.color.text2);
         top.addView(h.icon, Ui.lp(Ui.dp(c, 34), Ui.dp(c, 34)));
         top.addView(new View(c), Ui.lp(0, 1, 1));
-        h.power = Ui.roundButton(c, R.drawable.ic_power, 42, "Encender o apagar");
+        h.power = Ui.roundButton(c, R.drawable.ic_power, 42, "Turn on or off");
         top.addView(h.power, Ui.lp(Ui.dp(c, 42), Ui.dp(c, 42)));
         card.addView(top);
 
@@ -425,7 +425,7 @@ public final class MainActivity extends Activity implements Home.Observer {
 
     private void send(View v, Device d, Map<String, Object> dps) {
         v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-        if (!home.control(d, dps)) Actions.toast(this, "«" + d.name + "» no está conectado");
+        if (!home.control(d, dps)) Actions.toast(this, "«" + d.name + "” is offline");
     }
 
     private void bind(View card, Holder h, final Device d) {
@@ -442,11 +442,11 @@ public final class MainActivity extends Activity implements Home.Observer {
         h.icon.setImageTintList(ColorStateList.valueOf(Ui.color(this, online && on > 0 ? R.color.accent : R.color.text2)));
 
         String status;
-        if (!online) status = d.state == Device.CONNECTING ? "Conectando…" : Ui.errorText(d);
-        else if (hub) status = kids + (kids == 1 ? " dispositivo" : " dispositivos");
-        else if (sw.isEmpty()) status = "En línea";
-        else if (sw.size() == 1) status = on == 1 ? "Encendido" : "Apagado";
-        else status = on == 0 ? "Apagado" : on + " de " + sw.size() + " encendidos";
+        if (!online) status = d.state == Device.CONNECTING ? "Connecting…" : Ui.errorText(d);
+        else if (hub) status = kids + (kids == 1 ? " device" : " devices");
+        else if (sw.isEmpty()) status = "Online";
+        else if (sw.size() == 1) status = on == 1 ? "On" : "Off";
+        else status = on == 0 ? "Off" : on + " of " + sw.size() + " on";
         if (room == null && !d.room.isEmpty()) status = d.room + " · " + status;
         h.sub.setText(status);
 
@@ -473,7 +473,7 @@ public final class MainActivity extends Activity implements Home.Observer {
             t.setBackground(Ui.pressable(this, Ui.color(this, isOn ? R.color.accent : R.color.chip), 15));
             t.setTextColor(Ui.color(this, isOn ? R.color.on_accent : R.color.text2));
             t.setAlpha(online ? 1f : 0.45f);
-            t.setContentDescription(DpLogic.label(s, i, sw.size()) + (isOn ? ", encendido" : ", apagado"));
+            t.setContentDescription(DpLogic.label(s, i, sw.size()) + (isOn ? ", on" : ", off"));
             t.setOnClickListener(v -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put(s.id, !d.isOn(s));
@@ -484,9 +484,9 @@ public final class MainActivity extends Activity implements Home.Observer {
 
     private void cardMenu(View anchor, final Device d) {
         PopupMenu m = new PopupMenu(this, anchor);
-        m.getMenu().add(0, 1, 0, "Cambiar nombre");
-        m.getMenu().add(0, 2, 1, "Mover a cuarto");
-        m.getMenu().add(0, 3, 2, "Eliminar");
+        m.getMenu().add(0, 1, 0, "Rename");
+        m.getMenu().add(0, 2, 1, "Move to room");
+        m.getMenu().add(0, 3, 2, "Delete");
         m.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == 1) Actions.rename(this, home, d);
             else if (item.getItemId() == 2) Actions.pickRoom(this, home, d);

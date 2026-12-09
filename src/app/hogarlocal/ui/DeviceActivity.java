@@ -70,7 +70,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 4));
         ImageView back = Ui.icon(this, R.drawable.ic_back, R.color.text);
         back.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        back.setContentDescription("Atrás");
+        back.setContentDescription("Back");
         Ui.clickable(back, v -> finish());
         bar.addView(back, Ui.lp(Ui.dp(this, 44), Ui.dp(this, 44)));
         LinearLayout tcol = Ui.column(this);
@@ -82,7 +82,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         bar.addView(tcol, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         ImageView more = Ui.icon(this, R.drawable.ic_more, R.color.text);
         more.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        more.setContentDescription("Más opciones");
+        more.setContentDescription("More options");
         Ui.clickable(more, this::menu);
         bar.addView(more, Ui.lp(Ui.dp(this, 44), Ui.dp(this, 44)));
         root.addView(bar);
@@ -121,10 +121,10 @@ public final class DeviceActivity extends Activity implements Home.Observer {
 
     private void menu(View anchor) {
         PopupMenu m = new PopupMenu(this, anchor);
-        m.getMenu().add(0, 1, 0, "Cambiar nombre");
-        m.getMenu().add(0, 2, 1, "Mover a cuarto");
-        m.getMenu().add(0, 3, 2, "Conexión");
-        m.getMenu().add(0, 4, 3, "Eliminar");
+        m.getMenu().add(0, 1, 0, "Rename");
+        m.getMenu().add(0, 2, 1, "Move to room");
+        m.getMenu().add(0, 3, 2, "Connection");
+        m.getMenu().add(0, 4, 3, "Delete");
         m.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: Actions.rename(this, home, device); break;
@@ -172,8 +172,8 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         } else {
             int kids = home.store.childrenOf(device.id).size();
             TextView t = Ui.text(this, kids > 0
-                    ? "Este es un hub. Sus " + kids + " dispositivo(s) aparecen en la pantalla de inicio y se controlan a través de él."
-                    : "Todavía no se conocen los interruptores de este dispositivo. Aparecerán en cuanto se conecte y envíe su estado.",
+                    ? "This is a hub. Its " + kids + " device(s) appear on the home screen and are controlled through it."
+                    : "This device's switches are not yet known. They will appear when it connects and reports its status.",
                     15, R.color.text2, false);
             t.setPadding(Ui.dp(this, 8), Ui.dp(this, 24), Ui.dp(this, 8), Ui.dp(this, 24));
             t.setGravity(Gravity.CENTER);
@@ -185,9 +185,9 @@ public final class DeviceActivity extends Activity implements Home.Observer {
             LinearLayout card = Ui.card(this);
             LinearLayout r = Ui.row(this);
             r.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
-            watts = metric(r, "Potencia");
-            volts = metric(r, "Voltaje");
-            amps = metric(r, "Corriente");
+            watts = metric(r, "Power");
+            volts = metric(r, "Voltage");
+            amps = metric(r, "Current");
             card.addView(r);
             body.addView(card);
         }
@@ -196,23 +196,23 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         LinearLayout info = Ui.card(this);
         scheduleValue = null;
         if (!sw.isEmpty()) {
-            LinearLayout schedRow = Ui.listRow(this, "Programación", " ", true);
+            LinearLayout schedRow = Ui.listRow(this, "Schedules", " ", true);
             scheduleValue = (TextView) ((LinearLayout) schedRow.getChildAt(0)).getChildAt(1);
             Ui.clickable(schedRow, v -> startActivity(new Intent(this, ScheduleActivity.class).putExtra("id", device.id)));
             info.addView(schedRow);
             info.addView(Ui.divider(this));
         }
-        LinearLayout roomRow = Ui.listRow(this, "Cuarto", " ", true);
+        LinearLayout roomRow = Ui.listRow(this, "Room", " ", true);
         roomValue = (TextView) ((LinearLayout) roomRow.getChildAt(0)).getChildAt(1);
         Ui.clickable(roomRow, v -> Actions.pickRoom(this, home, device));
         info.addView(roomRow);
         info.addView(Ui.divider(this));
-        LinearLayout linkRow = Ui.listRow(this, "Conexión", " ", true);
+        LinearLayout linkRow = Ui.listRow(this, "Connection", " ", true);
         linkValue = (TextView) ((LinearLayout) linkRow.getChildAt(0)).getChildAt(1);
         Ui.clickable(linkRow, v -> Actions.connection(this, home, device, null, null, null));
         info.addView(linkRow);
         info.addView(Ui.divider(this));
-        info.addView(Ui.listRow(this, "Identificador", device.id, false));
+        info.addView(Ui.listRow(this, "Device ID", device.id, false));
         body.addView(info);
     }
 
@@ -233,7 +233,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setPadding(0, Ui.dp(this, 36), 0, Ui.dp(this, 28));
-        ImageView p = Ui.roundButton(this, R.drawable.ic_power, 168, "Encender o apagar");
+        ImageView p = Ui.roundButton(this, R.drawable.ic_power, 168, "Turn on or off");
         int pad = Ui.dp(this, 52);
         p.setPadding(pad, pad, pad, pad);
         p.setOnClickListener(v -> toggle(v, sw));
@@ -245,7 +245,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         labels.add(null);
         final Dp cd = DpLogic.countdownFor(device, sw);
         if (cd != null) {
-            TextView t = Ui.text(this, "Temporizador", 14, R.color.text, false);
+            TextView t = Ui.text(this, "Timer", 14, R.color.text, false);
             t.setGravity(Gravity.CENTER);
             t.setCompoundDrawablePadding(Ui.dp(this, 8));
             t.setBackground(Ui.pressable(this, Ui.color(this, R.color.card), 22));
@@ -266,7 +266,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         r.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 16));
         for (int k = 0; k < 2; k++) {
             final boolean on = k == 0;
-            TextView t = Ui.text(this, on ? "Encender todo" : "Apagar todo", 14, R.color.text, true);
+            TextView t = Ui.text(this, on ? "Turn all on" : "Turn all off", 14, R.color.text, true);
             t.setGravity(Gravity.CENTER);
             t.setBackground(Ui.pressable(this, Ui.color(this, R.color.card), 22));
             t.setOnClickListener(v -> {
@@ -296,13 +296,13 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         timers.add(timer);
         final Dp cd = DpLogic.countdownFor(device, sw);
         if (cd != null) {
-            ImageView tb = Ui.roundButton(this, R.drawable.ic_timer, 40, "Temporizador");
+            ImageView tb = Ui.roundButton(this, R.drawable.ic_timer, 40, "Timer");
             tb.setOnClickListener(v -> timerDialog(sw, cd));
             LinearLayout.LayoutParams lp = Ui.lp(Ui.dp(this, 40), Ui.dp(this, 40));
             lp.rightMargin = Ui.dp(this, 10);
             r.addView(tb, lp);
         }
-        ImageView p = Ui.roundButton(this, R.drawable.ic_power, 46, "Encender o apagar");
+        ImageView p = Ui.roundButton(this, R.drawable.ic_power, 46, "Turn on or off");
         p.setOnClickListener(v -> toggle(v, sw));
         powers.add(p);
         r.addView(p, Ui.lp(Ui.dp(this, 46), Ui.dp(this, 46)));
@@ -312,7 +312,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
     private void bind(List<Dp> sw) {
         boolean online = device.state == Device.ONLINE;
         title.setText(device.name);
-        status.setText(online ? "En línea · red local" : device.state == Device.CONNECTING ? "Conectando…" : Ui.errorText(device));
+        status.setText(online ? "Online · local network" : device.state == Device.CONNECTING ? "Connecting…" : Ui.errorText(device));
         for (int i = 0; i < sw.size() && i < powers.size(); i++) {
             Dp s = sw.get(i);
             boolean on = device.isOn(s);
@@ -320,11 +320,11 @@ public final class DeviceActivity extends Activity implements Home.Observer {
             Dp cd = DpLogic.countdownFor(device, s);
             Object left = cd == null ? null : device.values.get(cd.id);
             long secs = left instanceof Number ? ((Number) left).longValue() : 0;
-            String timerText = secs > 0 ? (on ? "Se apaga en " : "Se enciende en ") + Ui.duration(secs) : "";
+            String timerText = secs > 0 ? (on ? "Turns off in " : "Turns on in ") + Ui.duration(secs) : "";
             if (sw.size() == 1) {
-                heroState.setText(!online ? "Sin conexión" : on ? "Encendido" : "Apagado");
+                heroState.setText(!online ? "Offline" : on ? "On" : "Off");
                 TextView t = timers.get(0);
-                if (t != null) t.setText(secs > 0 ? timerText : "Temporizador");
+                if (t != null) t.setText(secs > 0 ? timerText : "Timer");
             } else {
                 labels.get(i).setText(DpLogic.label(s, i, sw.size()));
                 TextView t = timers.get(i);
@@ -339,15 +339,15 @@ public final class DeviceActivity extends Activity implements Home.Observer {
             amps.setText(a == null ? "—" : a >= 1000 ? String.format(Locale.US, "%.2f A", a / 1000) : String.format(Locale.US, "%.0f mA", a));
         }
         if (scheduleValue != null) scheduleValue.setText(scheduleSummary());
-        if (roomValue != null) roomValue.setText(device.room.isEmpty() ? "Sin cuarto" : device.room);
+        if (roomValue != null) roomValue.setText(device.room.isEmpty() ? "No room" : device.room);
         if (linkValue != null) {
             String link;
             if (device.isSub()) {
                 Device hub = home.store.find(device.parent);
-                link = "Zigbee por " + (hub == null ? "un hub que falta" : "«" + hub.name + "»");
+                link = "Zigbee via " + (hub == null ? "missing hub" : "«" + hub.name + "»");
             } else {
-                link = (device.ip.isEmpty() ? "IP sin detectar" : device.ip) + " · protocolo "
-                        + ("auto".equals(device.version) ? "automático" : device.version);
+                link = (device.ip.isEmpty() ? "IP not detected" : device.ip) + " · protocol "
+                        + ("auto".equals(device.version) ? "automatic" : device.version);
             }
             linkValue.setText(link);
         }
@@ -357,28 +357,28 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         List<Schedule> mine = home.store.schedulesOf(device.id);
         int active = 0;
         for (Schedule s : mine) if (s.enabled) active++;
-        if (mine.isEmpty()) return "Encender o apagar a una hora fija";
-        if (active == 0) return mine.size() + (mine.size() == 1 ? " horario, desactivado" : " horarios, desactivados");
+        if (mine.isEmpty()) return "Turn on or off at a scheduled time";
+        if (active == 0) return mine.size() + (mine.size() == 1 ? " schedule, disabled" : " schedules, disabled");
         ZonedDateTime next = Planner.nextFor(home.store.schedules, device.id, ZonedDateTime.now());
-        String n = active + (active == 1 ? " activo" : " activos");
+        String n = active + (active == 1 ? " active" : " active");
         if (next == null) return n;
         Schedule which = null;
         for (Schedule s : mine) {
             ZonedDateTime t = s.enabled ? Planner.next(s, ZonedDateTime.now()) : null;
             if (t != null && t.equals(next)) which = s;
         }
-        String day = next.toLocalDate().equals(java.time.LocalDate.now()) ? "hoy"
-                : next.toLocalDate().equals(java.time.LocalDate.now().plusDays(1)) ? "mañana"
-                : new String[]{"lun", "mar", "mié", "jue", "vie", "sáb", "dom"}[next.getDayOfWeek().getValue() - 1];
+        String day = next.toLocalDate().equals(java.time.LocalDate.now()) ? "today"
+                : next.toLocalDate().equals(java.time.LocalDate.now().plusDays(1)) ? "tomorrow"
+                : new String[]{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}[next.getDayOfWeek().getValue() - 1];
         String hhmm = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date.from(next.toInstant()));
-        return n + " · " + (which != null && !which.on ? "se apaga " : "se enciende ") + day + " " + hhmm;
+        return n + " · " + (which != null && !which.on ? "turns off " : "turns on ") + day + " " + hhmm;
     }
 
     // ---- acciones ----
 
     private void send(View v, Map<String, Object> dps) {
         v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-        if (!home.control(device, dps)) Actions.toast(this, "El dispositivo no está conectado");
+        if (!home.control(device, dps)) Actions.toast(this, "Device is offline");
     }
 
     private void toggle(View v, Dp sw) {
@@ -388,7 +388,7 @@ public final class DeviceActivity extends Activity implements Home.Observer {
     }
 
     private void renameSwitch(final Dp sw) {
-        Ui.prompt(this, "Nombre del interruptor", "Techo, Lámpara, Ventilador…", sw.name, s -> {
+        Ui.prompt(this, "Switch name", "Ceiling light, Lamp, Fan…", sw.name, s -> {
             sw.name = s;
             home.save();
             home.changed();
@@ -400,42 +400,42 @@ public final class DeviceActivity extends Activity implements Home.Observer {
         Object left = device.values.get(cd.id);
         final boolean running = left instanceof Number && ((Number) left).longValue() > 0;
         final List<String> items = new ArrayList<>();
-        if (running) items.add("Cancelar temporizador");
+        if (running) items.add("Cancel timer");
         for (long p : PRESETS) items.add(Ui.duration(p));
-        items.add("Otro…");
+        items.add("Other…");
         new AlertDialog.Builder(this)
-                .setTitle(on ? "Apagar en…" : "Encender en…")
+                .setTitle(on ? "Turn off in…" : "Turn on in…")
                 .setItems(items.toArray(new String[0]), (d, which) -> {
                     int i = running ? which - 1 : which;
                     if (i < 0) setTimer(cd, 0);
                     else if (i < PRESETS.length) setTimer(cd, PRESETS[i]);
                     else customTimer(cd);
                 })
-                .setNegativeButton("Cerrar", null)
+                .setNegativeButton("Close", null)
                 .show();
     }
 
     private void customTimer(final Dp cd) {
-        final EditText e = Ui.field(this, "Minutos", "");
+        final EditText e = Ui.field(this, "Minutes", "");
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         new AlertDialog.Builder(this)
-                .setTitle("Temporizador en minutos")
+                .setTitle("Timer in minutes")
                 .setView(Ui.padded(this, e))
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Iniciar", (d, w) -> {
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Start", (d, w) -> {
                     try {
                         long min = Long.parseLong(e.getText().toString().trim());
                         if (min < 1 || min > 1440) throw new NumberFormatException();
                         setTimer(cd, min * 60);
                     } catch (NumberFormatException x) {
-                        Actions.toast(this, "Escribe entre 1 y 1440 minutos");
+                        Actions.toast(this, "Enter between 1 and 1440 minutes");
                     }
                 })
                 .show();
     }
 
     private void setTimer(Dp cd, long seconds) {
-        if (!home.set(device, cd.id, seconds)) Actions.toast(this, "El dispositivo no está conectado");
-        else Actions.toast(this, seconds == 0 ? "Temporizador cancelado" : "Temporizador de " + Ui.duration(seconds));
+        if (!home.set(device, cd.id, seconds)) Actions.toast(this, "Device is offline");
+        else Actions.toast(this, seconds == 0 ? "Timer canceled" : "Timer for " + Ui.duration(seconds));
     }
 }

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Hogar Local</string>
+    <string name="app_name">Tuya Local</string>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>

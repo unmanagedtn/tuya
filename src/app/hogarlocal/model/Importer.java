@@ -51,7 +51,7 @@ public final class Importer {
                 else list = Json.arr(m, "result");
             }
         }
-        if (list == null) throw new IllegalArgumentException("El archivo no contiene una lista de dispositivos");
+        if (list == null) throw new IllegalArgumentException("The file does not contain a device list");
         for (Object o : list) {
             if (!(o instanceof Map)) continue;
             Device d = fromMap((Map<String, Object>) o);
@@ -94,7 +94,7 @@ public final class Importer {
         if (d.id.isEmpty()) return null;
         if (d.key.isEmpty()) d.key = Json.str(m, "local_key", "");
         d.key = d.key.trim();
-        if (d.name.isEmpty()) d.name = d.product.isEmpty() ? "Dispositivo" : d.product;
+        if (d.name.isEmpty()) d.name = d.product.isEmpty() ? "Device" : d.product;
         if (!isLocalIp(d.ip)) d.ip = "";
         d.ip = d.ip.trim();
         if (!TuyaSession.isVersion(d.version)) {

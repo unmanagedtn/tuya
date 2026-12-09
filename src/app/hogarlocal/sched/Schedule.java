@@ -74,14 +74,14 @@ public final class Schedule {
         return s;
     }
 
-    private static final String[] SHORT = {"Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"};
+    private static final String[] SHORT = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
 
     /** «Todos los días», «Lunes a viernes», «Lun, Mié, Vie»… */
     public static String daysText(int days) {
         days &= EVERY_DAY;
-        if (days == EVERY_DAY) return "Todos los días";
-        if (days == WEEKDAYS) return "Lunes a viernes";
-        if (days == WEEKEND) return "Fines de semana";
+        if (days == EVERY_DAY) return "Every day";
+        if (days == WEEKDAYS) return "Monday to Friday";
+        if (days == WEEKEND) return "Weekends";
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < 7; i++) {
             if ((days & (1 << i)) == 0) continue;
