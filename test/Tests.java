@@ -631,9 +631,9 @@ public final class Tests {
         eq("el sábado solo la diaria", Planner.due(all, ZonedDateTime.of(2026, 11, 14, 19, 0, 0, 0, mx)).size(), 1);
         all.forEach(x -> x.enabled = false);
         check("sin activas no hay alarma", Planner.nextAlarm(all, wed) == null);
-        eq("días: todos", Schedule.daysText(Schedule.EVERY_DAY), "Todos los días");
-        eq("días: laborables", Schedule.daysText(Schedule.WEEKDAYS), "Lunes a viernes");
-        eq("días: sueltos", Schedule.daysText(0b0010101), "Lun, Mié, Vie");
+        eq("días: todos", Schedule.daysText(Schedule.EVERY_DAY), "Every day");
+        eq("días: laborables", Schedule.daysText(Schedule.WEEKDAYS), "Monday to Friday");
+        eq("días: sueltos", Schedule.daysText(0b0010101), "Mon, Wed, Fri");
     }
 
     static void scheduleStore() throws Exception {
