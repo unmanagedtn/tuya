@@ -1,0 +1,53 @@
+name: Build Tuya Local APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Run protocol and model tests
+        run: sh test.sh
+      - name: Compile and sign APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:?}"
+          BT="$SDK/build-tools/36.0.0"
+          JAR="$SDK/platforms/android-36/android.jar"
+          mkdir -p build/apk/{gen,classes,dex} out
+          "$BT/aapt2" compile --dir res -o build/apk/resources.zip
+          "$BT/aapt2" link -o build/apk/base.apk -I "$JAR" --manifest AndroidManifest.xml --java build/apk/gen --min-sdk-version 26 --target-sdk-version 36 build/apk/resources.zip
+          mapfile -t sources < <(find src build/apk/gen -name '*.java')
+          javac -encoding UTF-8 --release 8 -Xlint:-options -cp "$JAR" -d build/apk/classes "${sources[@]}"
+          mapfile -t classes < <(find build/apk/classes -name '*.class')
+          "$BT/d8" --release --min-api 26 --lib "$JAR" --output build/apk/dex "${classes[@]}"
+          cp build/apk/base.apk build/apk/unsigned.apk
+          (cd build/apk/dex && zip -q -9 ../unsigned.apk classes*.dex)
+          "$BT/zipalign" -f 4 build/apk/unsigned.apk build/apk/aligned.apk
+          keytool -genkeypair -keystore build/apk/test-signing.p12 -storetype PKCS12 -storepass android -keypass android -alias tuyalocal -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tuya Local Test Build"
+          "$BT/apksigner" sign --ks build/apk/test-signing.p12 --ks-key-alias tuyalocal --ks-pass pass:android --key-pass pass:android --out out/TuyaLocal.apk build/apk/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs out/TuyaLocal.apk
+          "$BT/zipalign" -c 4 out/TuyaLocal.apk
+          (cd out && sha256sum TuyaLocal.apk > SHA256SUMS.txt)
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TuyaLocal-English
+          path: |
+            out/TuyaLocal.apk
+            out/SHA256SUMS.txt
+          if-no-files-found: error
