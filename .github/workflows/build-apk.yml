@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,7 +18,27 @@ jobs:
           java-version: '17'
       - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          set -e
+          SDK="${ANDROID_HOME:-$HOME/android-sdk}"
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          MANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$MANAGER" ]; then
+            MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          if [ ! -x "$MANAGER" ]; then
+            mkdir -p "$SDK/cmdline-tools"
+            curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-tools.zip
+            unzip -q /tmp/android-tools.zip -d /tmp/android-tools
+            mv /tmp/android-tools/cmdline-tools "$SDK/cmdline-tools/latest"
+            MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$MANAGER" --sdk_root="$SDK" --licenses >/dev/null
+          "$MANAGER" --sdk_root="$SDK" "platforms;android-36" "build-tools;36.0.0"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/aapt2"
       - name: Run protocol and model tests
         run: sh test.sh
       - name: Compile and sign APK
